@@ -7,6 +7,8 @@ const Navbar = () => {
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
+    localStorage.removeItem("username");
+    localStorage.removeItem("is_staff");
     navigate("/login");
   };
 

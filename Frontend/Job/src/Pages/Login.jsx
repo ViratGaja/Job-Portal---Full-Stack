@@ -45,6 +45,9 @@ const Login = () => {
         });
         localStorage.setItem("access_token", res.data.access);
         localStorage.setItem("refresh_token", res.data.refresh);
+        localStorage.setItem("username", res.data.username);
+        localStorage.setItem("is_staff", res.data.is_staff); // "true" or "false"
+
         navigate("/dashboard");
       }
     } catch (err) {
@@ -159,8 +162,8 @@ const Login = () => {
                 ? "Creating account..."
                 : "Signing in..."
               : isRegister
-              ? "Create Account"
-              : "Sign In"}
+                ? "Create Account"
+                : "Sign In"}
           </button>
         </form>
       </div>

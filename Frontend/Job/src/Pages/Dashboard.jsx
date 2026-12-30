@@ -21,6 +21,11 @@ const navItems = [
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const isAdmin = localStorage.getItem("is_staff") === "true";
+
+  const visibleNavItems = isAdmin
+    ? navItems
+    : navItems.filter((item) => item.id !== "post");
   const [activeTab, setActiveTab] = useState("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -49,6 +54,8 @@ const Dashboard = () => {
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
+    localStorage.removeItem("username");
+    localStorage.removeItem("is_staff");
     navigate("/login");
   };
 
@@ -138,17 +145,21 @@ const Dashboard = () => {
   ];
 
   // Derived stats for Overview cards
-  const uniqueCompanies = new Set(jobs.map((j) => j.company.toLowerCase())).size;
-  const uniqueLocations = new Set(jobs.map((j) => j.location.toLowerCase())).size;
+  const uniqueCompanies = new Set(jobs.map((j) => j.company.toLowerCase()))
+    .size;
+  const uniqueLocations = new Set(jobs.map((j) => j.location.toLowerCase()))
+    .size;
 
   const activeTitle =
     activeTab === "overview"
       ? "Dashboard Overview"
       : activeTab === "post"
-      ? editingId
-        ? "Edit Job"
-        : "Post a New Job"
-      : "Manage Jobs";
+        ? editingId
+          ? "Edit Job"
+          : "Post a New Job"
+        : "Manage Jobs";
+
+  
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -163,7 +174,9 @@ const Dashboard = () => {
       {/* Left Sidebar Navigation */}
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col justify-between transform transition-transform duration-200 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          mobileMenuOpen
+            ? "translate-x-0"
+            : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div>
@@ -179,7 +192,7 @@ const Dashboard = () => {
 
           {/* Navigation Links */}
           <nav className="p-4 space-y-1.5">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -240,16 +253,18 @@ const Dashboard = () => {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              resetForm();
-              handleTabChange("post");
-            }}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
-          >
-            + New Job
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                handleTabChange("post");
+              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
+            >
+              + New Job
+            </button>
+          )}
         </header>
 
         {/* Scrollable Content Panel */}
@@ -326,8 +341,8 @@ const Dashboard = () => {
                   <DataTable
                     columns={columns}
                     data={jobs.slice(0, 5)}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
+                    onEdit={isAdmin ? handleEdit : undefined}
+                    onDelete={isAdmin ? handleDelete : undefined}
                     emptyMessage="No jobs posted yet. Click '+ New Job' to add one!"
                   />
                 )}
@@ -344,7 +359,8 @@ const Dashboard = () => {
                     {editingId ? "Update Job Details" : "Create a Job Listing"}
                   </h2>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    Fill in all required fields to publish this role to the portal.
+                    Fill in all required fields to publish this role to the
+                    portal.
                   </p>
                 </div>
                 {editingId && (
@@ -433,8 +449,8 @@ const Dashboard = () => {
                     {submitting
                       ? "Saving..."
                       : editingId
-                      ? "Update Job"
-                      : "Publish Job"}
+                        ? "Update Job"
+                        : "Publish Job"}
                   </button>
                   <button
                     type="button"
@@ -457,8 +473,8 @@ const Dashboard = () => {
                 <DataTable
                   columns={columns}
                   data={jobs}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
+                  onEdit={isAdmin ? handleEdit : undefined}
+                  onDelete={isAdmin ? handleDelete : undefined}
                   emptyMessage="No jobs posted yet. Click '+ New Job' to add your first listing!"
                 />
               )}
