@@ -36,8 +36,9 @@ const Login = () => {
     try {
       if (isRegister) {
         await axiosInstance.post("auth/register/", formData);
-        setSuccess("Account created successfully! Please log in.");
         switchMode(false);
+        setSuccess("Account created successfully! Please log in.");
+        
       } else {
         const res = await axiosInstance.post("auth/login/", {
           username: formData.username,

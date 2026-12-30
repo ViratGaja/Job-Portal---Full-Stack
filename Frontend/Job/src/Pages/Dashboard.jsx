@@ -17,6 +17,7 @@ const navItems = [
   { id: "overview", label: "Overview", icon: "📊" },
   { id: "post", label: "Post a Job", icon: "➕" },
   { id: "manage", label: "Manage Jobs", icon: "🗂️" },
+  { id: "messages", label: "Messages", icon: "✉️" },
 ];
 
 const Dashboard = () => {
@@ -25,11 +26,13 @@ const Dashboard = () => {
 
   const visibleNavItems = isAdmin
     ? navItems
-    : navItems.filter((item) => item.id !== "post");
+    : navItems.filter((item) => item.id !== "post" && item.id !== "messages");
+
   const [activeTab, setActiveTab] = useState("overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [jobs, setJobs] = useState([]);
+  const [messages, setMessages] = useState([]);
   const [formData, setFormData] = useState(initialFormState);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,8 +50,19 @@ const Dashboard = () => {
     }
   };
 
+  const fetchMessages = async () => {
+    if (!isAdmin) return;
+    try {
+      const res = await axiosInstance.get("contact/");
+      setMessages(res.data);
+    } catch (err) {
+      console.error("Failed to load messages:", err);
+    }
+  };
+
   useEffect(() => {
     fetchJobs();
+    fetchMessages();
   }, []);
 
   const handleLogout = () => {
@@ -128,6 +142,18 @@ const Dashboard = () => {
     }
   };
 
+  const handleDeleteMessage = async (id) => {
+    if (!window.confirm("Delete this message?")) return;
+
+    try {
+      await axiosInstance.delete(`contact/${id}/`);
+      setMessage({ type: "success", text: "Message deleted successfully!" });
+      fetchMessages();
+    } catch (err) {
+      setMessage({ type: "error", text: "Failed to delete message." });
+    }
+  };
+
   const columns = [
     { key: "title", label: "Job Title" },
     { key: "company", label: "Company" },
@@ -144,6 +170,13 @@ const Dashboard = () => {
     },
   ];
 
+  const messageColumns = [
+    { key: "name", label: "Name" },
+    { key: "email", label: "Email" },
+    { key: "subject", label: "Subject" },
+    { key: "message", label: "Message" },
+  ];
+
   // Derived stats for Overview cards
   const uniqueCompanies = new Set(jobs.map((j) => j.company.toLowerCase()))
     .size;
@@ -157,9 +190,9 @@ const Dashboard = () => {
         ? editingId
           ? "Edit Job"
           : "Post a New Job"
-        : "Manage Jobs";
-
-  
+        : activeTab === "messages"
+          ? "Contact Messages"
+          : "Manage Jobs";
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -217,13 +250,13 @@ const Dashboard = () => {
 
         {/* Bottom Sidebar Actions */}
         <div className="p-4 border-t border-slate-800 space-y-1.5">
-          <Link
+          {/* <Link
             to="/"
             className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <span>🌐</span>
             <span>View Live Site</span>
-          </Link>
+          </Link> */}
           <button
             type="button"
             onClick={handleLogout}
@@ -479,6 +512,16 @@ const Dashboard = () => {
                 />
               )}
             </div>
+          )}
+
+          {/* TAB 4: Contact Messages (Admin Only) */}
+          {activeTab === "messages" && isAdmin && (
+            <DataTable
+              columns={messageColumns}
+              data={messages}
+              onDelete={handleDeleteMessage}
+              emptyMessage="No contact messages yet."
+            />
           )}
         </main>
       </div>

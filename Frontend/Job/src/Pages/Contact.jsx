@@ -1,22 +1,39 @@
 import { useState } from "react";
+import axiosInstance from "../api/axiosInstance";
 import InputField from "../components/common/InputField";
 
+const initialFormState = {
+  name: "",
+  email: "",
+  subject: "",
+  message: "",
+};
+
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState(initialFormState);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setFormData({ name: "", email: "", message: "" });
+    setSubmitting(true);
+    setSubmitted(false);
+    setError("");
+
+    try {
+      await axiosInstance.post("contact/", formData);
+      setSubmitted(true);
+      setFormData(initialFormState);
+    } catch (err) {
+      setError("Failed to send message. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -30,6 +47,12 @@ const Contact = () => {
         {submitted && (
           <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
             Thanks for reaching out! We will get back to you soon.
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+            {error}
           </div>
         )}
 
@@ -49,6 +72,14 @@ const Contact = () => {
             value={formData.email}
             onChange={handleChange}
             placeholder="Enter your email"
+            required
+          />
+          <InputField
+            label="Subject"
+            name="subject"
+            value={formData.subject}
+            onChange={handleChange}
+            placeholder="Enter subject"
             required
           />
 
@@ -73,9 +104,10 @@ const Contact = () => {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2.5 rounded-lg transition-colors cursor-pointer"
+            disabled={submitting}
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium py-2.5 rounded-lg transition-colors cursor-pointer"
           >
-            Send Message
+            {submitting ? "Sending..." : "Send Message"}
           </button>
         </form>
       </div>

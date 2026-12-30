@@ -17,8 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path,include
 
+from jobs.views import ContactMessageListCreateView, ContactMessageDeleteView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/jobs/", include("jobs.urls")),
+    path("api/contact/", ContactMessageListCreateView.as_view(), name="contact-list-create"),
+    path("api/contact/<int:pk>/", ContactMessageDeleteView.as_view(), name="contact-delete"),
 ]
