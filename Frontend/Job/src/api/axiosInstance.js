@@ -1,7 +1,8 @@
 import axios from 'axios'
 
 const axiosInstance=axios.create({
-    baseURL:"http://127.0.0.1:8000/api/",
+    // baseURL:"http://127.0.0.1:8000/api/",
+    baseURL: "https://job-portal-full-stack-dpu4.onrender.com/api/",
     headers: {
     "Content-Type": "application/json", // sending the json data
   },
