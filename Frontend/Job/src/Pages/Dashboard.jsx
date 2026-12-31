@@ -425,7 +425,7 @@ const Dashboard = () => {
                     name="company"
                     value={formData.company}
                     onChange={handleChange}
-                    placeholder="e.g. HappLabs"
+                    placeholder="e.g. Company Name"
                     required
                   />
                   <InputField

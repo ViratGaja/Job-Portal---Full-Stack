@@ -76,7 +76,8 @@ DATABASES = {
 # Cross origin - Lists the React frontend URLs allowed to call this backend.
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "https://job-portal-learn.netlify.app",
+    "https://learn-job-portal.netlify.app",
+    "https://learn-job-portal.netlify.app",
     "http://localhost:3000",
 ]
 
